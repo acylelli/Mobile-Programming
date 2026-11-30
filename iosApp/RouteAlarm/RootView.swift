@@ -119,7 +119,7 @@ private struct BottomBar: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
     }
 }

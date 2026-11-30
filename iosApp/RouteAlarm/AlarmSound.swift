@@ -204,7 +204,7 @@ struct AlarmSoundSheet: View {
             .padding(.horizontal, 4.dp).padding(.vertical, 12.dp)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 

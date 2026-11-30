@@ -136,11 +136,12 @@ fun RouteTimelineView(
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
     Column(modifier.fillMaxWidth()) {
+        // 기상 → 출발 → 승차 → 도착 순서로 지점과 구간이 차례로 나타난다(처음 그릴 때 한 번).
         timeline.nodes.forEachIndexed { index, node ->
             val before = timeline.legs.getOrNull(index - 1)
             val after = timeline.legs.getOrNull(index)
-            NodeRow(node, before, after, slackMinutes, zone)
-            if (after != null) LegRow(after)
+            Box(Modifier.appearIn(index * 2)) { NodeRow(node, before, after, slackMinutes, zone) }
+            if (after != null) Box(Modifier.appearIn(index * 2 + 1)) { LegRow(after) }
         }
     }
 }

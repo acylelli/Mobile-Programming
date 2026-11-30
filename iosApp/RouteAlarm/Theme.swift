@@ -233,7 +233,7 @@ struct PrimaryButton: View {
                 .foregroundStyle(enabled ? AppColor.onButton : AppColor.textTertiary)
                 .background(RoundedRectangle(cornerRadius: Radius.button).fill(enabled ? AppColor.button : AppColor.surfaceStrong))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .disabled(!enabled)
     }
 }
@@ -256,7 +256,7 @@ struct SecondaryButton: View {
                         .strokeBorder(danger ? AppColor.danger.opacity(0.4) : AppColor.outline, lineWidth: 1.dp)
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -311,7 +311,7 @@ struct ChoicePill: View {
                 .frame(height: 40.dp)
                 .background(Capsule().fill(selected ? AppColor.button : AppColor.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -330,7 +330,7 @@ struct DayChip: View {
                 .frame(maxWidth: .infinity, minHeight: 36.dp)
                 .background(RoundedRectangle(cornerRadius: 10.dp).fill(selected ? AppColor.button : AppColor.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel("\(text)요일")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -351,7 +351,7 @@ struct AppSwitch: View {
             }
             .frame(width: 54.dp, height: 30.dp)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(.isButton)
         .accessibilityValue(isOn ? "켬" : "끔")
     }
@@ -451,6 +451,7 @@ struct StepHeader: View {
             HStack(spacing: 6.dp) {
                 ForEach(1...total, id: \.self) { index in
                     Capsule().fill(index <= step ? AppColor.button : AppColor.surfaceStrong).frame(height: 4.dp)
+                        .animation(.easeInOut(duration: 0.26), value: step)
                 }
             }
         }

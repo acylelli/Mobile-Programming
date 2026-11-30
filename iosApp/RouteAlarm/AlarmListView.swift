@@ -24,8 +24,10 @@ struct AlarmListView: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
+                        // 지우거나 되돌리면 줄이 접히고 펼쳐지며 나머지가 부드럽게 자리를 옮긴다.
                         ForEach(store.alarms) { alarm in
                             AlarmRow(alarm: alarm) { onOpen(alarm.id) }
+                                .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .top)), removal: .opacity))
                         }
                         if !subscriptions.isPro {
                             PlanLimitCard(used: store.alarms.count) { subscriptions.paywallVisible = true }
@@ -33,6 +35,7 @@ struct AlarmListView: View {
                         }
                     }
                     .padding(.top, 8.dp).padding(.bottom, Space.lg)
+                    .animation(.easeInOut(duration: 0.28), value: store.alarms.map(\.id))
                 }
                 .refreshable { await store.refreshAll() }
             }
@@ -70,7 +73,7 @@ struct AlarmRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 AppSwitch(isOn: Binding(get: { alarm.enabled }, set: { value in Task { await store.setEnabled(alarm.id, value) } }))
                     .accessibilityLabel("알람 켜기/끄기")
             }

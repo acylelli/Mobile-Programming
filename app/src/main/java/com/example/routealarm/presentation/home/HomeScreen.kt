@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,6 +60,7 @@ import com.example.routealarm.core.designsystem.component.ScreenHeader
 import com.example.routealarm.core.designsystem.component.SkeletonBlock
 import com.example.routealarm.core.designsystem.component.TagBadge
 import com.example.routealarm.core.designsystem.component.TrafficStatusChip
+import com.example.routealarm.core.designsystem.component.appearIn
 import com.example.routealarm.core.designsystem.theme.AppType
 import com.example.routealarm.core.designsystem.theme.Radius
 import com.example.routealarm.core.designsystem.theme.RouteAlarmTheme
@@ -232,7 +234,7 @@ private fun HomeContent(
     }
 
     Column(
-        Modifier.fillMaxWidth().padding(start = Spacing.screen, end = Spacing.screen, top = 16.dp),
+        Modifier.fillMaxWidth().animateContentSize().padding(start = Spacing.screen, end = Spacing.screen, top = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (!permissions.essentialGranted) {
@@ -257,10 +259,11 @@ private fun HomeContent(
         // 출발 시각에 비·눈 예보가 있으면 여유를 더 뒀다고 알린다.
         WeatherStrip(plan?.weather)
         // 지금 출발하면 늦는다면 택시 안내(지각 위험일 때만 보인다)
-        LateRiskCard(schedule)
+        LateRiskCard(schedule, Modifier.appearIn())
         if (state.pendingOutdatedMessage) NoticeStrip(text = stringResource(R.string.home_pending_outdated))
         schedule.pendingAdjustment?.let { pending ->
             PendingAdjustmentCard(
+                modifier = Modifier.appearIn(),
                 kind = pending.kind,
                 deltaMinutes = pending.deltaMinutes,
                 from = plan?.wakeUp?.let(TimeFormat::time).orEmpty(),

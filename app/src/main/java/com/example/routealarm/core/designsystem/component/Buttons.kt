@@ -2,6 +2,7 @@ package com.example.routealarm.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -39,9 +41,11 @@ fun PrimaryButton(
     loading: Boolean = false,
 ) {
     val colors = RouteAlarmTheme.colors
+    val interaction = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.height(60.dp),
+        modifier = modifier.pressScale(interaction).height(60.dp),
+        interactionSource = interaction,
         enabled = enabled && !loading,
         shape = Radius.button,
         colors = ButtonDefaults.buttonColors(
@@ -70,9 +74,11 @@ fun SecondaryButton(
     danger: Boolean = false,
 ) {
     val colors = RouteAlarmTheme.colors
+    val interaction = remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(52.dp),
+        modifier = modifier.pressScale(interaction).height(52.dp),
+        interactionSource = interaction,
         enabled = enabled,
         shape = Radius.field,
         border = BorderStroke(1.dp, if (danger) colors.danger.copy(alpha = 0.4f) else colors.outline),

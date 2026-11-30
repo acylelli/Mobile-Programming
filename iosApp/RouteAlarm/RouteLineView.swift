@@ -8,11 +8,12 @@ struct RouteLineView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // 기상 → 출발 → 승차 → 도착 순서로 지점과 구간이 차례로 나타난다(처음 그릴 때 한 번).
             ForEach(Array(line.nodes.enumerated()), id: \.offset) { index, node in
                 let before = index > 0 ? line.legs[safe: index - 1] : nil
                 let after = line.legs[safe: index]
-                NodeRow(node: node, before: before, after: after)
-                if let after { LegRow(leg: after) }
+                NodeRow(node: node, before: before, after: after).appearIn(index * 2)
+                if let after { LegRow(leg: after).appearIn(index * 2 + 1) }
             }
         }
     }

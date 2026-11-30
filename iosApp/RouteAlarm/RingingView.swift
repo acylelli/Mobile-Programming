@@ -7,6 +7,8 @@ struct RingingView: View {
     @EnvironmentObject private var store: AlarmStore
     let alarmId: UUID
     @State private var now = Date()
+    @State private var breathing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var alarm: Alarm? { store.alarms.first { $0.id == alarmId } }
@@ -18,7 +20,10 @@ struct RingingView: View {
                 VStack(spacing: 0) {
                     Spacer().frame(height: 52.dp)
                     Text("일어날 시간").font(AppFont.titleLarge).foregroundStyle(AppColor.onAccent)
+                    // 시각이 숨 쉬듯 아주 조금 커졌다 작아진다(울리는 중임을 알림)
                     Text(TimeText.hm(now)).font(AppFont.ringTime).foregroundStyle(AppColor.onAccent).lineLimit(1).monospacedDigit()
+                        .scaleEffect(breathing ? 1.035 : 1)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: breathing)
                     Text(subtitle).font(AppFont.labelLarge).foregroundStyle(AppColor.onAccent).multilineTextAlignment(.center)
                     if let alarm, let plan = alarm.plan {
                         Spacer().frame(height: 28.dp)
@@ -28,15 +33,34 @@ struct RingingView: View {
                 }
             }
             Spacer().frame(height: 20.dp)
-            Button {
-                stopSound()
-                store.dismissRinging(alarmId)
-            } label: {
-                Text("끄기").font(.app(27, .heavy)).foregroundStyle(AppColor.accentText)
-                    .frame(width: 112.dp, height: 112.dp)
-                    .background(Circle().fill(AppColor.background).shadow(color: .black.opacity(0.25), radius: 14.dp, y: 6.dp))
+            ZStack {
+                // 끄기 버튼 뒤로 흰 고리가 퍼져 나간다(두 개가 엇갈려 반복)
+                if !reduceMotion {
+                    TimelineView(.animation) { context in
+                        let t = context.date.timeIntervalSinceReferenceDate
+                        ZStack {
+                            ForEach(0..<2, id: \.self) { wave in
+                                let p = CGFloat((t + Double(wave) * 0.9).truncatingRemainder(dividingBy: 1.8) / 1.8)
+                                let eased = 1 - (1 - p) * (1 - p)
+                                Circle().strokeBorder(AppColor.onAccent, lineWidth: 3.dp)
+                                    .frame(width: 112.dp, height: 112.dp)
+                                    .scaleEffect(1 + eased * 0.55)
+                                    .opacity(Double(1 - p) * 0.45)
+                            }
+                        }
+                    }
+                    .allowsHitTesting(false)
+                }
+                Button {
+                    stopSound()
+                    store.dismissRinging(alarmId)
+                } label: {
+                    Text("끄기").font(.app(27, .heavy)).foregroundStyle(AppColor.accentText)
+                        .frame(width: 112.dp, height: 112.dp)
+                        .background(Circle().fill(AppColor.background).shadow(color: .black.opacity(0.25), radius: 14.dp, y: 6.dp))
+                }
+                .buttonStyle(.press)
             }
-            .buttonStyle(.plain)
             Spacer().frame(height: 28.dp)
             HStack(spacing: 12.dp) {
                 ForEach([5, 10], id: \.self) { minutes in
@@ -48,7 +72,7 @@ struct RingingView: View {
                             .padding(.horizontal, 20.dp).frame(height: 50.dp)
                             .background(Capsule().fill(veil))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                 }
             }
             Spacer().frame(height: 28.dp)
@@ -57,7 +81,10 @@ struct RingingView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppColor.accent.ignoresSafeArea())
         .onReceive(ticker) { now = $0 }
-        .onAppear(perform: startSound)
+        .onAppear {
+            startSound()
+            breathing = true
+        }
         .onDisappear(perform: stopSound)
     }
 

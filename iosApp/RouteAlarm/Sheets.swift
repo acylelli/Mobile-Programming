@@ -76,7 +76,7 @@ struct ChoiceSheet<Value: Hashable>: View {
                     .frame(minHeight: 52.dp)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
         }
         .padding(.horizontal, Space.screen)

@@ -35,7 +35,7 @@ struct SegmentedControl: View {
                             .shadow(color: .black.opacity(selected ? 0.12 : 0), radius: 1.dp, y: 0.5.dp))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
@@ -65,7 +65,7 @@ struct ProBanner: View {
             .background(RoundedRectangle(cornerRadius: Radius.card).fill(AppColor.button))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -87,7 +87,7 @@ struct PlanLimitCard: View {
             .overlay(RoundedRectangle(cornerRadius: Radius.card).strokeBorder(AppColor.dotted, style: StrokeStyle(lineWidth: 1.5.dp, dash: [5.dp, 4.dp])))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -217,7 +217,7 @@ struct PaywallSheet: View {
             .overlay(RoundedRectangle(cornerRadius: Radius.group).strokeBorder(selected ? AppColor.accent : AppColor.outline, lineWidth: selected ? 1.5.dp : 1.dp))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -284,7 +284,7 @@ struct SubscriptionView: View {
                     Spacer().frame(height: Space.lg)
                     if !isPro {
                         NavigationLink { GroupPassView() } label: { SecondaryButtonLabel(title: "단체 이용권 코드 입력") }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                     }
                     if isPro {
                         // 테스트 결제·테스트 이용권을 다시 해 볼 수 있도록 무료 플랜으로 되돌린다.

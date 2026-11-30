@@ -27,7 +27,7 @@ struct TimetableView: View {
                         NavigationLink { CalendarImportView() } label: { sourceTile("calendar", "캘린더") }
                         Button { editing = TimetableStore.Lesson(name: "", day: 0, startMinutes: 9 * 60) } label: { sourceTile("plus", "수업 추가") }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     Spacer().frame(height: Space.lg)
                     if timetable.lessons.isEmpty {
                         EmptyStateView(title: "아직 수업이 없어요", message: "시간표 캡처 사진이나 캘린더에서 가져오거나 직접 추가해 주세요.", icon: "calendar")
@@ -39,7 +39,7 @@ struct TimetableView: View {
                                 Spacer().frame(height: 8.dp)
                                 VStack(spacing: 0) {
                                     ForEach(lessons) { lesson in
-                                        Button { editing = lesson } label: { lessonRow(lesson) }.buttonStyle(.plain)
+                                        Button { editing = lesson } label: { lessonRow(lesson) }.buttonStyle(.press)
                                     }
                                 }
                                 .background(RoundedRectangle(cornerRadius: Radius.group).fill(AppColor.surface))
@@ -360,7 +360,7 @@ struct CalendarImportView: View {
             card {
                 ForEach(upcoming) { item in
                     Button { creating = draft(for: item) } label: { row(TimeText.dateTimeShort(item.start), item) }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                 }
             }
             Spacer().frame(height: 8.dp)
