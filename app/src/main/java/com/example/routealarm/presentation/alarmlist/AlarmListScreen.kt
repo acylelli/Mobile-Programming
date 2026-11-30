@@ -136,12 +136,15 @@ fun AlarmListScreen(
                         HorizontalDivider(Modifier.padding(start = Spacing.screen), thickness = 1.dp, color = RouteAlarmTheme.colors.outline)
                     }
                     items(state.items, key = { it.schedule.id }) { item ->
-                        AlarmRow(
-                            item = item,
-                            now = now,
-                            onClick = { onOpenSchedule(item.schedule.id) },
-                            onToggle = { onToggle(item.schedule.id, it) },
-                        )
+                        // 지우거나 되돌리면 줄이 접히고 펼쳐지며 나머지가 부드럽게 자리를 옮긴다.
+                        Box(Modifier.animateItem()) {
+                            AlarmRow(
+                                item = item,
+                                now = now,
+                                onClick = { onOpenSchedule(item.schedule.id) },
+                                onToggle = { onToggle(item.schedule.id, it) },
+                            )
+                        }
                     }
                     (state.quota as? ScheduleQuota.Limited)?.let { quota ->
                         item(key = "plan-limit") {

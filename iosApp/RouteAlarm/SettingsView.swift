@@ -198,7 +198,7 @@ struct SettingsView: View {
             .frame(minHeight: 54.dp)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func link<Destination: View>(_ icon: String, _ title: String, body: String? = nil, value: String? = nil,
@@ -212,7 +212,7 @@ struct SettingsView: View {
             .frame(minHeight: 54.dp)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func showPaywall() { subscriptions.paywallVisible = true }
@@ -231,7 +231,7 @@ struct SettingsView: View {
             .frame(minHeight: 54.dp)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel("\(title), PRO 잠김")
     }
 
@@ -332,7 +332,7 @@ private struct ThemeCard: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel("\(theme.label) 테마")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

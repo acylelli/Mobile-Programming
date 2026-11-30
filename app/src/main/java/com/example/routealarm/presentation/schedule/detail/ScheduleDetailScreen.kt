@@ -66,6 +66,7 @@ import com.example.routealarm.core.designsystem.component.SecondaryButton
 import com.example.routealarm.core.designsystem.component.SectionLabel
 import com.example.routealarm.core.designsystem.component.SurfaceCard
 import com.example.routealarm.core.designsystem.component.TrafficStatusChip
+import com.example.routealarm.core.designsystem.component.appearIn
 import com.example.routealarm.core.designsystem.theme.Radius
 import com.example.routealarm.core.designsystem.theme.RouteAlarmTheme
 import com.example.routealarm.core.designsystem.theme.Spacing
@@ -293,7 +294,7 @@ private fun DetailContent(
         Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!schedule.enabled) NoticeStrip(text = stringResource(R.string.detail_disabled_hint))
             WeatherStrip(plan?.weather)
-            LateRiskCard(schedule)
+            LateRiskCard(schedule, Modifier.appearIn())
             val refreshError = state.refreshError
             when {
                 refreshError != null -> NoticeStrip(
@@ -306,6 +307,7 @@ private fun DetailContent(
             }
             schedule.pendingAdjustment?.let { pending ->
                 PendingAdjustmentCard(
+                    modifier = Modifier.appearIn(),
                     kind = pending.kind,
                     deltaMinutes = pending.deltaMinutes,
                     from = plan?.wakeUp?.let(TimeFormat::time).orEmpty(),
@@ -317,6 +319,7 @@ private fun DetailContent(
             }
             state.wakeUpHabit?.let { habit ->
                 WakeUpHabitCard(
+                    modifier = Modifier.appearIn(),
                     habit = habit,
                     preparationMinutes = schedule.preparationMinutes,
                     onApply = { onApplyHabit(habit.extraPreparationMinutes) },
@@ -517,9 +520,15 @@ private fun Context.openInMapApp(place: Place): Boolean {
  * 적용하면 그만큼 일찍 깨우고, 넘기면 지금까지의 기록으로는 다시 묻지 않는다.
  */
 @Composable
-private fun WakeUpHabitCard(habit: WakeUpHabit, preparationMinutes: Int, onApply: () -> Unit, onDismiss: () -> Unit) {
+private fun WakeUpHabitCard(
+    habit: WakeUpHabit,
+    preparationMinutes: Int,
+    onApply: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = RouteAlarmTheme.colors
-    AppCard(modifier = Modifier.fillMaxWidth(), selected = true) {
+    AppCard(modifier = modifier.fillMaxWidth(), selected = true) {
         Column(Modifier.padding(start = 18.dp, end = 6.dp, top = 16.dp, bottom = 4.dp)) {
             Text(stringResource(R.string.habit_title), style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
             Spacer(Modifier.height(6.dp))

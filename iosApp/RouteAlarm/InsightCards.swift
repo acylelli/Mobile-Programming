@@ -185,7 +185,7 @@ struct InlineAction: View {
             Text(text).font(AppFont.labelLarge).foregroundStyle(emphasized ? AppColor.accentText : AppColor.textSecondary)
                 .padding(.horizontal, 12.dp).padding(.vertical, 10.dp)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 

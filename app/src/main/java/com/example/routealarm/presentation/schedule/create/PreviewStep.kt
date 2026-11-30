@@ -1,5 +1,12 @@
 package com.example.routealarm.presentation.schedule.create
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +45,7 @@ import com.example.routealarm.core.designsystem.component.Pill
 import com.example.routealarm.core.designsystem.component.ProBadge
 import com.example.routealarm.core.designsystem.component.RouteBar
 import com.example.routealarm.core.designsystem.component.SurfaceCard
+import com.example.routealarm.core.designsystem.component.revealFromStart
 import com.example.routealarm.core.designsystem.theme.AppType
 import com.example.routealarm.core.designsystem.theme.Radius
 import com.example.routealarm.core.designsystem.theme.RouteAlarmTheme
@@ -110,7 +118,16 @@ private fun PreviewContent(
         Spacer(Modifier.height(4.dp))
         // 기상 시각(①): 화면에서 가장 크게
         Row(Modifier.semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
-            Text(TimeFormat.time(plan.wakeUp), style = MaterialTheme.typography.displayLarge, color = colors.textPrimary)
+            AnimatedContent(
+                targetState = TimeFormat.time(plan.wakeUp),
+                transitionSpec = {
+                    (slideInVertically(tween(280)) { it / 2 } + fadeIn(tween(280))) togetherWith
+                        (slideOutVertically(tween(220)) { -it / 2 } + fadeOut(tween(220)))
+                },
+                label = "wakeTime",
+            ) { time ->
+                Text(time, style = MaterialTheme.typography.displayLarge, color = colors.textPrimary)
+            }
             Spacer(Modifier.width(6.dp))
             Text(
                 stringResource(R.string.create_result_wake_suffix),
@@ -124,7 +141,7 @@ private fun PreviewContent(
 
         // 경로 막대(②): 준비·도보·노선·여유를 시간 비율대로
         Spacer(Modifier.height(18.dp))
-        RouteBar(timeline, slackMinutes)
+        RouteBar(timeline, slackMinutes, Modifier.revealFromStart(delayMillis = 120))
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             BarLabel(stringResource(R.string.create_result_bar_wake, TimeFormat.time(plan.wakeUp)))

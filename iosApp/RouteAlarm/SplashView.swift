@@ -27,6 +27,8 @@ struct SplashView: View {
         .opacity(fade)
         .accessibilityHidden(true)
         .task { await play() }
+        // 홈 화면의 나타나기 움직임은 시계가 확대되며 걷히는 중간부터 시작한다.
+        .onAppear { Motion.revealAt = Date().addingTimeInterval(reduceMotion ? 0.5 : 0.8) }
     }
 
     /// 100 격자 도안(아이콘과 같은 좌표)

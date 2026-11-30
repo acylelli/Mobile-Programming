@@ -13,6 +13,7 @@ struct CreateFlowView: View {
     let original: Alarm
     @State private var draft: Alarm
     @State private var step: Step = .origin
+    @State private var forward = true
     private let inputSteps = 5
 
     /// 캘린더 일정에서 왔으면 도착지 검색어(장소)를 미리 채우고 2단계부터 시작한다.
@@ -37,7 +38,9 @@ struct CreateFlowView: View {
                 }
                 HStack(spacing: 6.dp) {
                     ForEach(0..<inputSteps, id: \.self) { index in
+                        // 단계가 바뀌면 칸이 부드럽게 채워지거나 비워진다.
                         Capsule().fill(index <= step.rawValue ? AppColor.textPrimary : AppColor.outline).frame(height: 4.dp)
+                            .animation(.easeInOut(duration: 0.26), value: step)
                     }
                 }
                 .padding(.horizontal, Space.screen)
@@ -53,14 +56,22 @@ struct CreateFlowView: View {
                 case .result: PreviewStep(draft: $draft)
                 }
             }
+            // 단계가 바뀌면 옆으로 넘어간다(앞으로는 오른쪽에서, 뒤로는 왼쪽에서. 안드로이드와 같은 1/3 폭 이동 + 흐려짐)
+            .id(step)
+            .transition(.asymmetric(
+                insertion: .modifier(active: StepSlide(offset: forward ? 1 : -1), identity: StepSlide(offset: 0)),
+                removal: .modifier(active: StepSlide(offset: forward ? -1 : 1), identity: StepSlide(offset: 0))
+            ))
             .frame(maxHeight: .infinity, alignment: .top)
+            .clipped()
 
             if step == .result {
                 PrimaryButton(title: "이 시간으로 알람 설정", enabled: canSave) { save() }
                     .padding(.horizontal, Space.screen).padding(.top, 8.dp).padding(.bottom, 16.dp)
             } else {
                 PrimaryButton(title: step == .buffer ? "계산 미리보기" : "다음", enabled: canGoNext) {
-                    withAnimation { step = Step(rawValue: step.rawValue + 1) ?? .result }
+                    forward = true
+                    withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.3)) { step = Step(rawValue: step.rawValue + 1) ?? .result }
                 }
                 .padding(.horizontal, Space.screen).padding(.top, 8.dp).padding(.bottom, 16.dp)
             }
@@ -80,7 +91,12 @@ struct CreateFlowView: View {
     }
 
     private func back() {
-        if step == .origin { dismiss() } else { withAnimation { step = Step(rawValue: step.rawValue - 1) ?? .origin } }
+        if step == .origin {
+            dismiss()
+        } else {
+            forward = false
+            withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.3)) { step = Step(rawValue: step.rawValue - 1) ?? .origin }
+        }
     }
 
     private var canGoNext: Bool {
@@ -317,7 +333,7 @@ struct PlaceRow: View {
             .overlay(RoundedRectangle(cornerRadius: Radius.group).strokeBorder(selected ? AppColor.accent : .clear, lineWidth: 1.5.dp))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -405,7 +421,7 @@ private struct TimeStep: View {
             .padding(.horizontal, 16.dp).padding(.vertical, 15.dp)
             .background(RoundedRectangle(cornerRadius: Radius.field).fill(AppColor.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
 }
@@ -498,7 +514,7 @@ private struct BufferStep: View {
             .background(RoundedRectangle(cornerRadius: Radius.group).fill(selected ? AppColor.accentContainer : AppColor.background))
             .overlay(RoundedRectangle(cornerRadius: Radius.group).strokeBorder(selected ? AppColor.accent : AppColor.outline, lineWidth: selected ? 1.5.dp : 1.dp))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -549,7 +565,10 @@ private struct PreviewStep: View {
         let line = plan.routeLine(origin: draft.origin.name, destination: draft.destination.name)
         Spacer().frame(height: 4.dp)
         HStack(alignment: .lastTextBaseline, spacing: 6.dp) {
+            // 기상 시각이 바뀌면 숫자가 굴러가듯 바뀐다.
             Text(TimeText.hm(plan.wakeUp)).font(AppFont.displayLarge).monospacedDigit().foregroundStyle(AppColor.textPrimary)
+                .contentTransition(.numericText())
+                .animation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.28), value: plan.wakeUp)
             Text("에 깨워드릴게요").font(AppFont.titleMedium).foregroundStyle(AppColor.textPrimary)
         }
         VStack(spacing: 8.dp) {
@@ -568,7 +587,7 @@ private struct PreviewStep: View {
         .padding(.top, 4.dp)
 
         Spacer().frame(height: 18.dp)
-        RouteBar(line: line, slackMinutes: plan.slackMinutes)
+        RouteBar(line: line, slackMinutes: plan.slackMinutes).revealFromStart(delay: 0.12)
         Spacer().frame(height: 8.dp)
         HStack {
             Text("\(TimeText.hm(plan.wakeUp)) 기상")
@@ -706,7 +725,7 @@ private struct DelayScenarioCard: View {
     let onShowPaywall: () -> Void
 
     var body: some View {
-        if isPro { card } else { Button(action: onShowPaywall) { card.contentShape(Rectangle()) }.buttonStyle(.plain) }
+        if isPro { card } else { Button(action: onShowPaywall) { card.contentShape(Rectangle()) }.buttonStyle(.press) }
     }
 
     @ViewBuilder private var card: some View {
@@ -735,5 +754,15 @@ private struct DelayScenarioCard: View {
         .padding(18.dp)
         .background(RoundedRectangle(cornerRadius: Radius.card).fill(AppColor.background))
         .overlay(RoundedRectangle(cornerRadius: Radius.card).strokeBorder(AppColor.textPrimary, lineWidth: 1.5.dp))
+    }
+}
+
+/// 만들기 단계 전환: 화면 폭의 1/3 만큼 옆으로 밀리며 흐려진다.
+private struct StepSlide: ViewModifier {
+    let offset: CGFloat
+    func body(content: Content) -> some View {
+        GeometryReader { geo in
+            content.offset(x: geo.size.width / 3 * offset).opacity(1 - abs(offset))
+        }
     }
 }

@@ -16,7 +16,7 @@ struct HomeView: View {
                     .refreshable { await store.refresh(alarm.id) }
                 // 무료 플랜 안내 띠: 탭 바로 위에 고정
                 if !subscriptions.isPro {
-                    Button { subscriptions.paywallVisible = true } label: { ProStrip() }.buttonStyle(.plain)
+                    Button { subscriptions.paywallVisible = true } label: { ProStrip() }.buttonStyle(.press)
                         .padding(.horizontal, Space.screen).padding(.top, 8.dp).padding(.bottom, 12.dp)
                 }
             } else {
@@ -48,7 +48,7 @@ struct HomeView: View {
                             StatusPill(plan: plan)
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel("교통 정보 새로고침")
                 }
             }
@@ -67,8 +67,8 @@ struct HomeView: View {
                     NoticeStrip(text: "실시간 교통 정보를 가져오지 못했어요. 마지막 계산 결과를 기준으로 알람을 유지합니다.", icon: "icloud.slash")
                 }
                 if let weather = plan?.weather { WeatherStrip(weather: weather) }
-                LateRiskCard(alarm: alarm)
-                PendingAdjustmentCard(alarm: alarm)
+                LateRiskCard(alarm: alarm).appearIn()
+                PendingAdjustmentCard(alarm: alarm).appearIn()
                 if !alarm.enabled {
                     NoticeStrip(text: "알람이 꺼져 있어요. 알람 탭에서 켜면 교통 정보를 다시 확인해요.")
                 }
@@ -86,7 +86,7 @@ struct HomeView: View {
                     .padding(.horizontal, Space.screen).padding(.top, 12.dp).padding(.bottom, 8.dp)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .padding(.top, 12.dp)
             }
             Spacer().frame(height: Space.md)
@@ -136,7 +136,7 @@ struct NoticeStrip: View {
                     Text(actionTitle).font(AppFont.labelLarge).foregroundStyle(danger ? AppColor.danger : AppColor.accentText)
                         .padding(.horizontal, 12.dp).padding(.vertical, 10.dp)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
         }
         .padding(.leading, 16.dp).padding(.trailing, actionTitle == nil ? 16.dp : 4.dp).padding(.vertical, 12.dp)

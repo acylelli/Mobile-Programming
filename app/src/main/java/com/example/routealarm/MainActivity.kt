@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.routealarm.core.designsystem.component.Motion
 import com.example.routealarm.core.designsystem.theme.RouteAlarmTheme
 import com.example.routealarm.core.designsystem.theme.isAppInDarkTheme
 import com.example.routealarm.presentation.MainViewModel
@@ -33,9 +34,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // 시작 화면 "노선 그리기": 바늘이 다 그려진 뒤 시계가 확대되며 사라지고 홈 화면이 드러난다(iOS 와 같은 움직임).
+        // 처음 켤 때만: 화면의 나타나기 움직임이 시작 화면 뒤에 가려지지 않게 걷히는 시각까지 기다리게 한다.
+        if (savedInstanceState == null) Motion.revealAtUptime = SystemClock.uptimeMillis() + SPLASH_MAX_WAIT_MS + SPLASH_EXIT_MS / 2
         installSplashScreen().setOnExitAnimationListener { provider ->
             val remaining = (provider.iconAnimationStartMillis + provider.iconAnimationDurationMillis - SystemClock.uptimeMillis())
                 .coerceIn(0L, SPLASH_MAX_WAIT_MS)
+            Motion.revealAtUptime = SystemClock.uptimeMillis() + remaining + SPLASH_EXIT_MS / 2
             provider.iconView.animate()
                 .scaleX(SPLASH_ZOOM).scaleY(SPLASH_ZOOM)
                 .setStartDelay(remaining).setDuration(SPLASH_EXIT_MS)

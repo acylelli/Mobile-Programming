@@ -69,14 +69,14 @@ struct AlarmDetailView: View {
             VStack(spacing: 8.dp) {
                 if !alarm.enabled { NoticeStrip(text: "알람이 꺼져 있어요. 켜면 교통 정보를 다시 확인해요.") }
                 if let weather = plan?.weather { WeatherStrip(weather: weather) }
-                LateRiskCard(alarm: alarm)
+                LateRiskCard(alarm: alarm).appearIn()
                 if let error = alarm.lastError, plan != nil {
                     NoticeStrip(text: "\(error) 마지막 계산 결과로 알람을 유지해요.", icon: "icloud.slash")
                 } else if let plan, plan.isOffline {
                     NoticeStrip(text: "실시간 교통 정보를 가져오지 못했어요. 마지막 계산 결과를 기준으로 알람을 유지합니다.", icon: "icloud.slash")
                 }
-                PendingAdjustmentCard(alarm: alarm)
-                WakeUpHabitCard(alarm: alarm)
+                PendingAdjustmentCard(alarm: alarm).appearIn()
+                WakeUpHabitCard(alarm: alarm).appearIn()
             }
             .padding(.top, 16.dp)
 
@@ -146,7 +146,7 @@ struct AlarmDetailView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .sheet(isPresented: $editingSound) {
                     AlarmSoundSheet(title: "이 일정의 알람음", initial: alarm.effectiveSound, followSettings: alarm.sound == nil) { setting in
                         var updated = alarm

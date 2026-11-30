@@ -11,8 +11,19 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,6 +70,7 @@ import com.example.routealarm.R
 import com.example.routealarm.core.designsystem.component.StripLabel
 import com.example.routealarm.core.designsystem.component.TimelineStrip
 import com.example.routealarm.core.designsystem.component.TrafficStatusChip
+import com.example.routealarm.core.designsystem.component.pressScale
 import com.example.routealarm.core.designsystem.theme.AppType
 import com.example.routealarm.core.designsystem.theme.RouteAlarmTheme
 import com.example.routealarm.core.designsystem.theme.Spacing
@@ -189,7 +202,25 @@ fun AlarmRingingScreen(
                 modifier = Modifier.semantics { heading() },
             )
             // 기상 시각(①): 잠결에도 바로 읽히도록 화면에서 가장 크게
-            Text(TimeFormat.time(now), style = AppType.RingTime, color = colors.onAccent, maxLines = 1, softWrap = false)
+            // 시각이 숨 쉬듯 아주 조금 커졌다 작아진다(울리는 중임을 알림)
+            val breathing = rememberInfiniteTransition(label = "ringBreath")
+            val breath by breathing.animateFloat(
+                initialValue = 1f,
+                targetValue = 1.035f,
+                animationSpec = infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+                label = "ringBreathScale",
+            )
+            Text(
+                TimeFormat.time(now),
+                style = AppType.RingTime,
+                color = colors.onAccent,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = breath
+                    scaleY = breath
+                },
+            )
             Text(
                 if (schedule != null) {
                     stringResource(
@@ -219,20 +250,51 @@ fun AlarmRingingScreen(
 
         Spacer(Modifier.height(20.dp))
         // 끄기(③): 지름 112dp 의 큰 원형 버튼
-        Box(
-            Modifier
-                .size(112.dp)
-                .shadow(elevation = 14.dp, shape = CircleShape)
-                .clip(CircleShape)
-                .background(colors.background)
-                .clickable(role = Role.Button, onClick = onDismiss),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                stringResource(R.string.ring_dismiss),
-                style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp),
-                color = colors.accentText,
+        // 끄기 버튼 뒤로 흰 고리가 퍼져 나간다(두 개가 엇갈려 반복)
+        val pulse = rememberInfiniteTransition(label = "dismissPulse")
+        val waves = List(2) { wave ->
+            pulse.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    tween(1800, easing = LinearOutSlowInEasing),
+                    RepeatMode.Restart,
+                    initialStartOffset = StartOffset(wave * 900),
+                ),
+                label = "dismissWave$wave",
             )
+        }
+        val dismissInteraction = remember { MutableInteractionSource() }
+        Box(contentAlignment = Alignment.Center) {
+            waves.forEach { wave ->
+                Box(
+                    Modifier
+                        .size(112.dp)
+                        .graphicsLayer {
+                            val p = wave.value
+                            scaleX = 1f + p * 0.55f
+                            scaleY = 1f + p * 0.55f
+                            alpha = (1f - p) * 0.45f
+                        }
+                        .border(3.dp, colors.onAccent, CircleShape),
+                )
+            }
+            Box(
+                Modifier
+                    .pressScale(dismissInteraction)
+                    .size(112.dp)
+                    .shadow(elevation = 14.dp, shape = CircleShape)
+                    .clip(CircleShape)
+                    .background(colors.background)
+                    .clickable(interactionSource = dismissInteraction, indication = LocalIndication.current, role = Role.Button, onClick = onDismiss),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(R.string.ring_dismiss),
+                    style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp),
+                    color = colors.accentText,
+                )
+            }
         }
         Spacer(Modifier.height(28.dp))
         // 다시 울림(④): 반투명 배경의 굵은 글자 버튼

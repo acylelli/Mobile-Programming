@@ -5,6 +5,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -281,7 +283,9 @@ private fun StepProgress(current: Int, count: Int) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         repeat(count) { index ->
-            Box(Modifier.weight(1f).height(4.dp).background(if (index <= current) colors.textPrimary else colors.outline, CircleShape))
+            // 단계가 바뀌면 칸이 부드럽게 채워지거나 비워진다.
+            val color by animateColorAsState(if (index <= current) colors.textPrimary else colors.outline, tween(260), label = "stepProgress")
+            Box(Modifier.weight(1f).height(4.dp).background(color, CircleShape))
         }
     }
 }

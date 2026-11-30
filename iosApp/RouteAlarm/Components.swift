@@ -38,7 +38,7 @@ struct TextLink: View {
             Text(text).font(AppFont.bodyLarge).underline().foregroundStyle(AppColor.textSecondary)
                 .padding(.horizontal, 16.dp).padding(.vertical, 13.dp)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
