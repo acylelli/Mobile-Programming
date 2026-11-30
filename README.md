@@ -11,15 +11,9 @@ Kotlin Multiplatform(공용 모듈 shared: 계산·노선도·서버 통신) · 
 
 ## 시연 영상 (3분)
 
-<p align="center">
-  <a href="docs/demo/routealarm-demo.mp4"><img src="docs/demo/demo-preview.gif" width="300" alt="시연 영상 미리보기: 계산 미리보기, 홈 노선도, 기상 알람"></a>
-</p>
+https://github.com/user-attachments/assets/d72cffef-86c0-4c65-8219-71080d5fc47b
 
-
-https://github.com/user-attachments/assets/83d7d15b-fcb0-40e2-b15b-a727f8e98e66
-
-
-<p align="center"><b><a href="docs/demo/routealarm-demo.mp4">▶ 3분 시연 영상 보기 (mp4, 3.7MB)</a></b><br><sub>위 그림은 영상 일부를 줄인 미리보기다. 영상 아래 자막으로 각 기능을 설명한다.</sub></p>
+<p align="center"><sub>영상이 보이지 않으면 <a href="docs/demo/routealarm-demo.mp4">mp4 파일(3.7MB)</a>을 내려받아 보세요. 영상 아래 자막으로 각 기능을 설명한다.</sub></p>
 
 | 시간 | 장면 |
 |---|---|
