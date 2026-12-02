@@ -1,8 +1,5 @@
 package com.example.routealarm.presentation.subscription
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,33 +12,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.routealarm.R
 import com.example.routealarm.core.designsystem.component.AppCard
 import com.example.routealarm.core.designsystem.component.BackHeader
-import com.example.routealarm.core.designsystem.component.Paragraph
 import com.example.routealarm.core.designsystem.component.PrimaryButton
 import com.example.routealarm.core.designsystem.component.ProAccentBadge
 import com.example.routealarm.core.designsystem.component.SecondaryButton
 import com.example.routealarm.core.designsystem.component.SectionLabel
 import com.example.routealarm.core.designsystem.component.SurfaceCard
-import com.example.routealarm.core.designsystem.component.TagBadge
 import com.example.routealarm.core.designsystem.component.TextLink
 import com.example.routealarm.core.designsystem.theme.Radius
 import com.example.routealarm.core.designsystem.theme.RouteAlarmTheme
@@ -52,9 +43,7 @@ import com.example.routealarm.domain.model.PlanType
 import com.example.routealarm.domain.model.SubscriptionProduct
 import com.example.routealarm.presentation.common.TimeFormat
 import com.example.routealarm.presentation.common.wonText
-import com.example.routealarm.presentation.navigation.LocalAppSnackbar
 import com.example.routealarm.presentation.settings.planName
-import kotlinx.coroutines.launch
 
 @Composable
 fun SubscriptionRoute(
@@ -64,23 +53,19 @@ fun SubscriptionRoute(
     viewModel: SubscriptionViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val snackbar = LocalAppSnackbar.current
-    val scope = rememberCoroutineScope()
-    val playUnavailable = stringResource(R.string.subscription_play_unavailable)
     SubscriptionScreen(
         state = state,
         onBack = onBack,
         onShowPaywall = onShowPaywall,
         onOpenGroupPass = onOpenGroupPass,
-        onManageOnPlay = { if (!context.openPlaySubscriptions()) scope.launch { snackbar.showSnackbar(playUnavailable) } },
         onResetToFree = viewModel::resetToFree,
     )
 }
 
 /**
  * 구독 관리 — UI-F-003.
- * 현재 플랜과 결제 내역을 보여주고, 해지는 Google Play 구독 관리 화면으로 연결한다.
+ * 현재 플랜과 결제 내역을 보여준다. PRO 는 토스페이먼츠로 산 기간제 이용권이라 자동 갱신·해지 절차가 없고,
+ * 이용 종료일이 지나면 무료 플랜으로 바뀐다(일정은 그대로 남는다).
  */
 @Composable
 fun SubscriptionScreen(
@@ -88,7 +73,6 @@ fun SubscriptionScreen(
     onBack: () -> Unit,
     onShowPaywall: () -> Unit,
     onOpenGroupPass: () -> Unit,
-    onManageOnPlay: () -> Unit,
     onResetToFree: () -> Unit,
 ) {
     val colors = RouteAlarmTheme.colors
@@ -116,22 +100,13 @@ fun SubscriptionScreen(
                         entitlement.startedAt?.let { DetailRow(stringResource(R.string.subscription_started), TimeFormat.dottedDate(it)) }
                         if (entitlement.isPersonalSubscription) {
                             entitlement.expiresAt?.let {
-                                DetailRow(
-                                    stringResource(
-                                        when {
-                                            state.isInTrial -> R.string.subscription_first_payment
-                                            entitlement.autoRenew -> R.string.subscription_next_payment
-                                            // 기간제 이용권(테스트 결제)은 결제한 기간이 끝나면 무료 플랜이 된다.
-                                            else -> R.string.subscription_valid_until
-                                        },
-                                    ),
-                                    TimeFormat.dottedDate(it),
-                                )
+                                // 기간제 이용권은 결제한 기간이 끝나면 무료 플랜이 된다.
+                                DetailRow(stringResource(R.string.subscription_valid_until), TimeFormat.dottedDate(it))
                             }
                             DetailRow(stringResource(R.string.subscription_price), priceText(entitlement))
                             DetailRow(
                                 stringResource(R.string.subscription_auto_renew),
-                                stringResource(if (entitlement.autoRenew) R.string.subscription_auto_renew_on else R.string.subscription_auto_renew_off),
+                                stringResource(R.string.subscription_auto_renew_none),
                             )
                         } else {
                             entitlement.expiresAt?.let {
@@ -152,11 +127,6 @@ fun SubscriptionScreen(
             Spacer(Modifier.height(Spacing.lg))
             if (!state.isPro) {
                 SecondaryButton(stringResource(R.string.settings_group_pass), onClick = onOpenGroupPass, modifier = Modifier.fillMaxWidth())
-            } else if (entitlement.isPersonalSubscription && entitlement.autoRenew) {
-                // 해지는 Google Play 구독 관리에서 한다. 결제 기간이 끝나면 무료 플랜으로 바뀌고 일정은 그대로 남는다.
-                SecondaryButton(stringResource(R.string.subscription_manage_on_play), onClick = onManageOnPlay, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                Paragraph(stringResource(R.string.subscription_cancel_notice), style = MaterialTheme.typography.bodySmall)
             }
             if (state.isPro) {
                 // 테스트 결제·테스트 이용권을 다시 해 볼 수 있도록 무료 플랜으로 되돌린다.
@@ -189,10 +159,7 @@ private fun CurrentPlanCard(state: SubscriptionUiState) {
                     modifier = Modifier.semantics { heading() },
                 )
                 Spacer(Modifier.width(10.dp))
-                when {
-                    state.isInTrial -> TagBadge(stringResource(R.string.subscription_trial_badge), containerColor = colors.accent, contentColor = colors.onAccent)
-                    state.isPro -> ProAccentBadge()
-                }
+                if (state.isPro) ProAccentBadge()
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -222,11 +189,8 @@ private fun PaymentHistory(state: SubscriptionUiState) {
             if (entitlement.plan == PlanType.GROUP_PASS) {
                 HistoryRow(TimeFormat.dottedDate(startedAt), stringResource(R.string.subscription_history_group), stringResource(R.string.subscription_history_paid_by_group))
             } else {
-                HistoryRow(TimeFormat.dottedDate(startedAt), stringResource(R.string.subscription_history_trial), wonText(0))
-                entitlement.expiresAt?.takeIf { entitlement.autoRenew }?.let { next ->
-                    HorizontalDivider(thickness = 1.dp, color = colors.outline)
-                    HistoryRow(TimeFormat.dottedDate(next), stringResource(R.string.subscription_history_scheduled), priceText(entitlement), muted = true)
-                }
+                val title = if (entitlement.plan == PlanType.PRO_YEARLY) R.string.subscription_history_yearly else R.string.subscription_history_monthly
+                HistoryRow(TimeFormat.dottedDate(startedAt), stringResource(title), priceText(entitlement))
             }
         }
     }
@@ -259,18 +223,4 @@ private fun priceText(entitlement: Entitlement): String = when (entitlement.plan
     PlanType.PRO_YEARLY -> stringResource(R.string.subscription_price_yearly, TimeFormat.amount(SubscriptionProduct.YEARLY.priceWon))
     PlanType.PRO_MONTHLY -> stringResource(R.string.subscription_price_monthly, TimeFormat.amount(SubscriptionProduct.MONTHLY.priceWon))
     else -> wonText(0)
-}
-
-/**
- * Google Play 의 구독 관리 화면을 연다. 해지·결제 수단 변경은 앱이 아니라 Play 에서 처리한다(SER-001).
- * @return 열 수 있는 앱이 없으면 false
- */
-internal fun Context.openPlaySubscriptions(): Boolean {
-    val uri = "https://play.google.com/store/account/subscriptions?package=$packageName".toUri()
-    return try {
-        startActivity(Intent(Intent.ACTION_VIEW, uri))
-        true
-    } catch (e: ActivityNotFoundException) {
-        false
-    }
 }

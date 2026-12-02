@@ -377,7 +377,7 @@ fun SettingsScreen(
     }
 }
 
-/** PRO 배너(①): 7일 무료체험으로 진입 */
+/** PRO 배너(①): 누르면 PRO 이용권 페이월로 진입 */
 @Composable
 private fun ProBanner(onClick: () -> Unit) {
     val colors = RouteAlarmTheme.colors

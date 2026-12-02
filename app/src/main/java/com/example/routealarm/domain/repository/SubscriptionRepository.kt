@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 /**
  * 구독·단체 이용권 상태의 유일한 진입점.
  *
- * 설계 이유: 결제(Google Play Billing)와 검증 서버를 Domain 에서 숨긴다. 구현체는 서버가 검증해 준 결과만
+ * 설계 이유: 결제(토스페이먼츠, 서버가 최종 승인)와 검증 서버를 Domain 에서 숨긴다. 구현체는 서버가 검증해 준 결과만
  * 저장하고, 네트워크 오류 시에는 마지막으로 확인된 상태를 그대로 돌려준다(SFR-015).
  */
 interface SubscriptionRepository {
