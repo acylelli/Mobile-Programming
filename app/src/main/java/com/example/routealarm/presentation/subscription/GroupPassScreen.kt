@@ -23,23 +23,18 @@ import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -84,37 +79,19 @@ fun GroupPassRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = LocalAppSnackbar.current
-    val context = LocalContext.current
     val resources = LocalResources.current
-    // 개인 구독 중에 적용했다면 자동 갱신 해지 안내를 먼저 보여준 뒤 돌아간다(④ 중복 안내).
-    var appliedWithSubscription by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is GroupPassEvent.Applied ->
-                    if (event.hadPersonalSubscription) appliedWithSubscription = event.organization else onApplied(event.organization)
+                // 개인 PRO 는 자동 갱신이 없는 기간제 이용권이라 이중 결제 안내 없이 바로 적용한다.
+                is GroupPassEvent.Applied -> onApplied(event.organization)
                 is GroupPassEvent.ShowError -> snackbar.showSnackbar(resources.getString(event.error.messageRes()))
             }
         }
     }
 
     GroupPassScreen(state = state, code = viewModel.code, onBack = onBack, onCodeChange = viewModel::onCodeChange, onApply = viewModel::apply)
-
-    appliedWithSubscription?.let { organization ->
-        AlertDialog(
-            onDismissRequest = { onApplied(organization) },
-            title = { Text(stringResource(R.string.group_pass_duplicate_title)) },
-            text = { Paragraph(stringResource(R.string.group_pass_duplicate_body), color = RouteAlarmTheme.colors.textPrimary) },
-            confirmButton = {
-                TextButton(onClick = {
-                    context.openPlaySubscriptions()
-                    onApplied(organization)
-                }) { Text(stringResource(R.string.subscription_manage_on_play)) }
-            },
-            dismissButton = { TextButton(onClick = { onApplied(organization) }) { Text(stringResource(R.string.common_later)) } },
-        )
-    }
 }
 
 /** 단체 이용권 코드 입력 — UI-E-002 */

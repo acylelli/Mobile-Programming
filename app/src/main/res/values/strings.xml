@@ -407,38 +407,29 @@
     <string name="group_pass_plan">적용 플랜</string>
     <string name="group_pass_plan_value">PRO (전 기능)</string>
     <string name="group_pass_privacy">기관에는 이용 인원만 집계되며, 개인 위치와 일정 정보는 제공되지 않아요.</string>
-    <string name="group_pass_duplicate">개인 구독 중이라면 다음 결제일부터 자동 갱신이 해지되도록 안내해 드려요.</string>
+    <string name="group_pass_duplicate">개인 PRO 이용권은 자동 갱신되지 않아 단체 이용권과 이중으로 결제되지 않아요.</string>
     <string name="group_pass_apply">이용권 적용하기</string>
     <string name="group_pass_applied">%1$s 단체 이용권을 적용했어요.</string>
-    <string name="group_pass_duplicate_title">개인 구독 자동 갱신을 해지해 주세요</string>
-    <string name="group_pass_duplicate_body">단체 이용권으로 PRO를 쓸 수 있어요. 개인 구독이 이중으로 결제되지 않도록 Google Play에서 자동 갱신을 해지해 주세요.</string>
 
     <!-- 구독 관리 (UI-F-003) -->
     <string name="subscription_current_plan">현재 플랜</string>
     <string name="subscription_details">구독 정보</string>
     <string name="subscription_history">결제 내역</string>
     <string name="subscription_history_empty">결제 내역이 없어요</string>
-    <string name="subscription_history_trial">7일 무료체험 시작</string>
-    <string name="subscription_history_scheduled">결제 예정</string>
+    <string name="subscription_history_monthly">PRO 월간 이용권 결제</string>
+    <string name="subscription_history_yearly">PRO 연간 이용권 결제</string>
     <string name="subscription_history_group">단체 이용권 적용</string>
     <string name="subscription_history_paid_by_group">기관 부담</string>
-    <string name="subscription_trial_badge">무료체험 중</string>
     <string name="subscription_free_body">일정 %1$d개, 출발 전 교통 확인 1회</string>
     <string name="subscription_pro_body">실시간 재계산, 일정 무제한, 광고 제거</string>
     <string name="subscription_group_body">%1$s에서 제공하는 PRO 이용권</string>
     <string name="subscription_started">시작일</string>
-    <string name="subscription_first_payment">첫 결제일</string>
-    <string name="subscription_next_payment">다음 결제일</string>
     <string name="subscription_valid_until">이용 종료일</string>
     <string name="subscription_price">결제 금액</string>
     <string name="subscription_price_yearly">연 %1$s원</string>
     <string name="subscription_price_monthly">월 %1$s원</string>
     <string name="subscription_auto_renew">자동 갱신</string>
-    <string name="subscription_auto_renew_on">사용 중</string>
-    <string name="subscription_auto_renew_off">해지됨</string>
-    <string name="subscription_manage_on_play">Google Play에서 구독 관리</string>
-    <string name="subscription_play_unavailable">Google Play를 열지 못했어요.</string>
-    <string name="subscription_cancel_notice">해지해도 결제 기간이 끝날 때까지 PRO를 쓸 수 있고, 이후 무료 플랜으로 바뀌어도 일정은 삭제되지 않아요.</string>
+    <string name="subscription_auto_renew_none">없음 (기간제)</string>
 
     <!-- 설정 (UI-F-001) -->
     <string name="settings_title">설정</string>

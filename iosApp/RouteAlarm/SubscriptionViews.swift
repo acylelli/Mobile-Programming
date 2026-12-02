@@ -263,11 +263,11 @@ struct SubscriptionView: View {
                             if let started = entitlement.startedAtMillis { detail("시작일", dotted(started.int64Value)) }
                             if entitlement.isPersonalSubscription {
                                 if let expires = entitlement.expiresAtMillis {
-                                    detail(entitlement.isInTrial(nowMillis: subscriptions.nowMillis) ? "첫 결제일" : entitlement.autoRenew ? "다음 결제일" : "이용 종료일",
-                                           dotted(expires.int64Value))
+                                    // 기간제 이용권은 결제한 기간이 끝나면 무료 플랜이 된다.
+                                    detail("이용 종료일", dotted(expires.int64Value))
                                 }
                                 detail("결제 금액", priceText(entitlement))
-                                detail("자동 갱신", entitlement.autoRenew ? "사용 중" : "해지됨")
+                                detail("자동 갱신", "없음 (기간제)")
                             } else if let expires = entitlement.expiresAtMillis {
                                 // 이용 종료 시각은 마지막 날의 자정이므로 하루 전 날짜를 보여준다.
                                 detail("이용 종료일", dotted(expires.int64Value - 1000))
@@ -308,11 +308,7 @@ struct SubscriptionView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10.dp) {
                 Text(subscriptions.planName).font(AppFont.headlineSmall).foregroundStyle(AppColor.textPrimary).accessibilityAddTraits(.isHeader)
-                if entitlement.isInTrial(nowMillis: subscriptions.nowMillis) {
-                    TagBadge(text: "무료체험 중", foreground: AppColor.onAccent, background: AppColor.accent)
-                } else if isPro {
-                    ProAccentBadge()
-                }
+                if isPro { ProAccentBadge() }
             }
             Spacer().frame(height: 6.dp)
             Text(!isPro ? "일정 \(PlanLimits.shared.FREE_SCHEDULE_LIMIT)개, 출발 전 교통 확인 1회"
@@ -334,11 +330,7 @@ struct SubscriptionView: View {
                 if entitlement.plan == .groupPass {
                     historyRow(started, "단체 이용권 적용", "기관 부담")
                 } else {
-                    historyRow(started, "7일 무료체험 시작", wonText(0))
-                    if entitlement.autoRenew, let next = entitlement.expiresAtMillis {
-                        Rectangle().fill(AppColor.outline).frame(height: 1.dp)
-                        historyRow(dotted(next.int64Value), "결제 예정", priceText(entitlement), muted: true)
-                    }
+                    historyRow(started, entitlement.plan == .proYearly ? "PRO 연간 이용권 결제" : "PRO 월간 이용권 결제", priceText(entitlement))
                 }
             }
             .padding(.horizontal, 18.dp).padding(.vertical, 16.dp)
@@ -404,7 +396,6 @@ struct GroupPassView: View {
     @State private var code = ""
     @State private var check: Check = .idle
     @State private var applying = false
-    @State private var duplicateOrganization: String?
     @FocusState private var focused: Bool
 
     enum Check: Equatable { case idle, checking, verified(GroupPass), failed(String) }
@@ -439,7 +430,7 @@ struct GroupPassView: View {
                     Spacer().frame(height: 18.dp)
                     infoLine("lock", "기관에는 이용 인원만 집계되며, 개인 위치와 일정 정보는 제공되지 않아요.")
                     Spacer().frame(height: 10.dp)
-                    infoLine("creditcard", "개인 구독 중이라면 다음 결제일부터 자동 갱신이 해지되도록 안내해 드려요.")
+                    infoLine("creditcard", "개인 PRO 이용권은 자동 갱신되지 않아 단체 이용권과 이중으로 결제되지 않아요.")
                     Spacer().frame(height: Space.lg)
                 }
                 .padding(.horizontal, Space.screen)
@@ -464,15 +455,6 @@ struct GroupPassView: View {
             } else {
                 check = .failed(((outcome as? GroupPassOutcome.Failed)?.error ?? .server).message)
             }
-        }
-        .alert("개인 구독 자동 갱신을 해지해 주세요", isPresented: Binding(get: { duplicateOrganization != nil }, set: { if !$0 { finish() } })) {
-            Button("App Store에서 구독 관리") {
-                if let url = URL(string: "https://apps.apple.com/account/subscriptions") { UIApplication.shared.open(url) }
-                finish()
-            }
-            Button("나중에", role: .cancel) { finish() }
-        } message: {
-            Text("단체 이용권으로 PRO를 쓸 수 있어요. 개인 구독이 이중으로 결제되지 않도록 App Store에서 자동 갱신을 해지해 주세요.")
         }
     }
 
@@ -533,15 +515,11 @@ struct GroupPassView: View {
             applying = false
             if let organization = result.organization {
                 subscriptions.message = "\(organization) 단체 이용권을 적용했어요."
-                if result.hadPersonal { duplicateOrganization = organization } else { dismiss() }
+                // 개인 PRO 는 자동 갱신이 없는 기간제 이용권이라 이중 결제 안내 없이 바로 돌아간다.
+                dismiss()
             } else if let error = result.error {
                 check = .failed(error)
             }
         }
-    }
-
-    private func finish() {
-        duplicateOrganization = nil
-        dismiss()
     }
 }
