@@ -268,7 +268,6 @@ iPhone 17 Pro 시뮬레이터(iOS 27)에서 안드로이드와 같은 다산역 
 |---|---|---|---|
 | 경로 지도 | 카카오맵 SDK | MapKit(Apple 지도) | 경로선(노선색·도보 회색·출발/도착 점)은 같은 `shared` 좌표로 그린다 |
 | 알람음 "휴대폰 벨소리" | 기기 벨소리 직접 고르기 | "기기 알림음" | iOS 는 앱이 기기 벨소리 목록에 접근할 수 없다 |
-| 구독 관리 안내 문구 | Google Play 에서 구독 관리 | App Store 에서 구독 관리 | 각 플랫폼의 구독 관리 화면 |
 | 캘린더 안내 | Google·삼성 캘린더 일정도 보여요 | Google 캘린더 일정도 보여요 | iOS 에는 삼성 캘린더가 없다 |
 | 결제창 | 브라우저 → `intent://` 로 복귀 | 앱 안 사파리 → `routealarm://` 로 복귀 | 결제창을 닫기만 해도 기억해 둔 주문을 서버에 다시 확인한다 |
 | 정확한 알람 | AlarmManager + Foreground Service | 로컬 알림(1분 간격 3번 더 울림) | iOS 는 앱이 꺼져 있을 때 소리를 계속 재생할 수 없다 |
@@ -388,7 +387,7 @@ iPhone 17 Pro 시뮬레이터(iOS 27)에서 안드로이드와 같은 다산역 
 
 - 플랜 판단은 화면이 아니라 도메인에서 한다: `CheckScheduleQuotaUseCase`(일정 한도), `RefreshCheckpointPolicy`(재확인 시점), `RefreshTransitTimeUseCase`(자동 조정 여부).
 - 일정 한도에 걸리면 하루에 한 번만 페이월을 자동으로 띄우고, 같은 날 다시 누르면 안내 문구만 보여준다.
-- **단체 이용권**: 코드 형식을 확인한 뒤 서버에 조회해 기관과 이용 기간을 보여주고 적용한다. 개인 구독 중에 적용하면 이중 결제가 되지 않도록 자동 갱신 해지를 안내한다.
+- **단체 이용권**: 코드 형식을 확인한 뒤 서버에 조회해 기관과 이용 기간을 보여주고 적용한다. 개인 PRO 이용권은 자동 갱신되지 않으므로 함께 써도 이중으로 결제되지 않는다.
 - **결제는 토스페이먼츠 테스트 결제다.** 페이월의 "N원 결제하기"를 누르면 브라우저에서 토스 결제창이 열리고, 결제하면 앱으로 돌아와 서버가 승인한 주문만 PRO 로 적용된다. 테스트 키라 실제로 청구되지 않는다. 월간은 30일, 연간은 365일 동안 PRO 이며 자동 갱신은 없다. 구독 관리 화면의 "테스트: 무료 플랜으로 되돌리기"로 다시 시험할 수 있다.
 - 단체 이용권 테스트 코드(서버가 관리): `HSU-2026-WAKE7`(한성대학교), `WAKE-2026-TEAM1`, 만료된 코드 `HSU-2025-PAST1`, 인원이 다 찬 코드 `HSU-2026-FULL0`
 
@@ -590,7 +589,7 @@ wakeUp    = departure − preparation
 - WorkManager 는 정확한 시각을 보장하지 않으므로 "대략 그 즈음 재확인"만 담당하고, **실제 알람은 AlarmManager** 가 담당한다.
 - 일정당 하루 최대 4회(무료 플랜은 1회)만 서버를 호출한다. 몇 분마다 폴링하지 않는다.
 - **출발 직전 확인**: 출발 10분 전 알림과 출발 알림이 울릴 때 경로를 한 번 더 조회한다. 이때는 서버가 실시간 도착 정보를 붙여 주므로 알림에 "다산역 8호선 · 약 8분 후 도착"처럼 탈 차의 도착 안내가 함께 나온다. 기상 알람은 이미 울린 뒤라 알람 시각은 바꾸지 않고, 7초 안에 조회가 끝나지 않으면 마지막 계산값으로 알림을 보낸다("기상 + 출발 알림" 모드).
-- 플랜이 바뀌면(체험 시작, 단체 이용권 적용, 무료 전환) `RestoreAlarmsUseCase` 로 체크포인트를 새 플랜 기준으로 다시 잡는다.
+- 플랜이 바뀌면(PRO 결제 승인, 단체 이용권 적용, 무료 전환) `RestoreAlarmsUseCase` 로 체크포인트를 새 플랜 기준으로 다시 잡는다.
 - 네트워크 실패 시: Room 경로 캐시(24h) → 그마저 없으면 마지막 계산값으로 알람 유지 + `isRealtime=false`. 홈과 상세에 "실시간 교통 정보를 가져오지 못했어요…" 안내 띠를 보여준다. Worker 는 백오프로 최대 3회 재시도.
 - 재부팅/시간대 변경: `BootReceiver` → `RestoreAlarmsUseCase` 가 네트워크 없이 Room 의 마지막 이동시간으로 즉시 알람을 복구하고, 실시간 갱신은 다음 체크포인트에 맡긴다.
 
@@ -644,7 +643,7 @@ app/src/main/java/com/example/routealarm
 │   ├── model         Schedule, AlarmPlan, Place, TransitRoute, UserPreferences, Subscription …
 │   ├── policy        AdjustmentPolicy, BufferPolicy, RefreshCheckpointPolicy, TimetablePolicy·TimetableImageParser, WakeUpHabitPolicy, LateRiskPolicy
 │   ├── repository    인터페이스 (TransitRepository, AlarmScheduler …)
-│   └── usecase       계산·갱신·알람 등록·일정 관리·구독(체험, 단체 이용권, 일정 한도) UseCase
+│   └── usecase       계산·갱신·알람 등록·일정 관리·구독(결제 승인, 단체 이용권, 일정 한도) UseCase
 ├── data
 │   ├── local/db      Room Entity, DAO, Database, Migrations(버전별 마이그레이션)
 │   ├── timetable / calendar / habit  시간표(DataStore, ML Kit 글자 인식), 기기 캘린더, 기상 습관 기록
