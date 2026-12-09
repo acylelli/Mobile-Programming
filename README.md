@@ -6,7 +6,9 @@
 
 Kotlin Multiplatform(공용 모듈 shared: 계산·노선도·서버 통신) · Jetpack Compose(Android) · SwiftUI(iOS) · Clean Architecture(MVVM) · Hilt · Room · DataStore · WorkManager · AlarmManager
 
-화면은 팀 UI 설계서 v1.1(시안 C "Route Line", 기본 색 오렌지)의 화면 정의(UI-A-001 ~ UI-G-001)를 기준으로 구현했다.
+한성대학교 고급모바일프로그래밍 · **팀 WAKE** (팀장 권대찬, 팀원 김재원·신윤호·강호철)
+
+화면은 팀 UI 설계서(시안 C "Route Line", 기본 색 오렌지)의 화면 정의(UI-A-000 ~ UI-F-006)를 기준으로 구현했고, 최종 구현 화면과 설계 대비 변경 사항은 UI 설계서 v1.3 에 반영했다.
 **Android 앱과 iOS 앱은 같은 화면·같은 기능·같은 문구**이며, 기상 시각 계산·알람 조정·공휴일·노선도·시간표 해석·구독 규칙 같은 플랫폼과 무관한 규칙은 Kotlin Multiplatform 공용 모듈(`shared`) 하나를 두 앱이 함께 쓴다.
 
 ## 시연 영상 (8분, 실제 속도)
@@ -121,8 +123,10 @@ https://github.com/user-attachments/assets/8a5b989e-2318-4925-9a5a-f8354d2dd4a4
 
 | 화면 ID | 화면 | 구현 위치 (`presentation/…`) |
 |---|---|---|
+| UI-A-000 | 시작 화면 (아이콘 + 노선이 그려지는 애니메이션) | `MainActivity.kt` (SplashScreen) |
 | UI-A-001 | 온보딩 3쪽 + 권한 안내 | `onboarding/OnboardingScreen.kt` |
 | UI-B-001 | 홈 (내일 경로) | `home/HomeScreen.kt` |
+| UI-B-002 | 홈 화면 위젯 | `widget/NextAlarmWidget.kt` |
 | UI-C-001 ~ 005 | 새 일정 5단계 | `schedule/create/CreateScheduleScreen.kt`, `PlaceStep.kt` (시각·준비 시간 휠은 `core/designsystem/component/Wheel*.kt`) |
 | UI-C-006 | 계산 미리보기 | `schedule/create/PreviewStep.kt` |
 | UI-D-001 | 알람 목록 | `alarmlist/AlarmListScreen.kt` |
@@ -136,7 +140,7 @@ https://github.com/user-attachments/assets/8a5b989e-2318-4925-9a5a-f8354d2dd4a4
 | UI-F-003 | 구독 관리 | `subscription/SubscriptionScreen.kt` |
 | UI-F-004 | 학교 시간표 | `timetable/TimetableScreen.kt` |
 | UI-F-005 | 캘린더 연동 | `calendar/CalendarImportScreen.kt` |
-| UI-G-001 | 홈 화면 위젯 | `widget/NextAlarmWidget.kt` |
+| UI-F-006 | 기록·통계 | `stats/StatsScreen.kt` |
 
 에뮬레이터(Pixel 10 Pro, Android 17)에서 다산역 → 한성대학교 일정으로 캡처했다. 모든 사진은 720×1606 으로 크기를 맞췄다. 알람 탭은 아이폰 시계처럼 구분선 목록에 "오전 7:29" 를 크게, 그 아래 반복·도착과 교통 정보 한 줄을 둔다. 시각 숫자는 앱 전체에서 보통 굵기(Regular)로 그린다. 계산 미리보기는 2026년 11월 27일 실제 경로(다산역 → 76번 → 화랑대역 환승 6호선 → 한성대, 이동 51분)로 다시 캡처했고, iOS 캡처와 같은 일정·같은 계산 결과(07:29 기상)다. 택시 안내 화면은 시험용 기상 기록이 필요해 이전 캡처를 그대로 두었다(화면 구성은 지금과 같다).
 
@@ -393,31 +397,37 @@ iPhone 17 Pro 시뮬레이터(iOS 27)에서 안드로이드와 같은 다산역 
 
 ### UI 설계서와 다르게 구현한 부분
 
-| 항목 | 설계서 v1.1 | 구현 | 이유 |
+| 항목 | 설계서 v1.1~1.2 | 구현 | 이유 |
 |---|---|---|---|
 | 컬러 테마 | 5종(기본만 무료, 4종은 PRO 잠금) | 기본·새벽·나이트 3종, 모두 무료 | 모든 사용자가 테마를 쓸 수 있도록 잠금을 풀고, 인디고·모노를 빼서 3종으로 줄였다 |
 | 화면 모드 | 라이트 / 다크 / 시스템 선택 | 선택 메뉴 없음. 기기의 다크 모드 설정을 따르고 나이트 테마는 항상 어두운 화면 | 테마만 고르도록 단순화했다 |
 | "만약 15분 늦어진다면?" | 07:15 → 07:00 | 07:15 → 06:55 | 예시 숫자가 아니라 실제 계산 정책의 결과(이동 +15분, 지연 여유 +5분)를 보여준다 |
 | 결제 | Google Play 정기 결제, 7일 무료체험 | 토스페이먼츠 테스트 결제(기간제 이용권, 자동 갱신·무료체험 없음) | Play Console 상품과 영수증 검증 서버 없이 실제 결제 흐름을 테스트하기 위함 |
 | 시간표·캘린더 연동 | 학교 포털·Google 계정 연동 | 시간표 캡처 사진 인식·기기 캘린더 읽기·직접 입력 | 학교마다 다른 포털 로그인이나 Google OAuth 없이, 키·서버 없이 기기 안에서 처리하기 위함 |
+| 추가 화면 | - | 일정 상세, 홈 화면 위젯, 구독 관리, 학교 시간표, 캘린더 연동, 기록·통계 | 구현하면서 늘어난 기능을 설계서 v1.3 에 반영했다 |
+| 플랫폼 | Android | Android(Jetpack Compose) + iOS(SwiftUI), 같은 화면·문구 | 계산 규칙은 Kotlin Multiplatform 공용 모듈로 공유한다 |
 | 광고 배너 | 제공 | 미구현 | 외부 광고 SDK 연동 범위. 택시 안내는 설계대로 구현했다(카카오모빌리티 예상 요금·카카오 T 호출) |
 
 ## 5. 기술 스택
 
 | 분류 | 사용 기술 |
 |---|---|
-| 언어 | Kotlin 2.2, Coroutines / Flow |
-| 크로스 플랫폼 | Kotlin Multiplatform — `shared` 모듈(Android · JVM · iOS arm64/시뮬레이터), kotlinx-datetime, Ktor 3(iOS 는 Darwin 엔진), kotlinx.serialization |
+| 언어 | Kotlin 2.2, Coroutines / Flow 1.11 · Swift 6 (iOS 17+) |
+| 크로스 플랫폼 | Kotlin Multiplatform — `shared` 모듈(Android · JVM · iOS arm64/시뮬레이터), kotlinx-datetime 0.8, Ktor 3.3(iOS 는 Darwin 엔진), kotlinx.serialization 1.10 |
 | iOS | Swift 6 · SwiftUI(iOS 17+), UNUserNotificationCenter, WidgetKit + App Group, MapKit, Vision(글자 인식), EventKit(캘린더), PhotosUI, SFSafariViewController(결제창), AVFoundation(알람음), CoreLocation |
 | UI | Jetpack Compose, Material 3, Navigation Compose(타입 안전 라우트), 역할 기반 색 토큰(컬러 테마 3종 × 라이트/다크) |
 | 아키텍처 | Clean Architecture, MVVM, UseCase, Repository Pattern |
-| DI | Hilt (+ hilt-work, hilt-navigation-compose) |
-| 저장 | Room (일정·장소·경로 캐시·알람 이력·지표), Preferences DataStore (사용자 설정·구독 상태·최근 검색) |
-| 백그라운드 | WorkManager (교통 재확인), AlarmManager (정확한 알람), Foreground Service (알람 재생) |
-| 네트워크 | Retrofit 3, OkHttp, kotlinx.serialization |
-| 위치 | FusedLocationProviderClient (1회 조회만) |
-| 테스트 | JUnit4, kotlinx-coroutines-test, Fake Repository, Ktor MockEngine(공용 모듈), node:test(서버) |
-| 빌드 | AGP 8.13, Gradle 9.2, KSP, Version Catalog |
+| DI | Hilt 2.58 (+ hilt-work, hilt-navigation-compose) |
+| 저장 | Room 2.8 (스키마 6버전, 단계별 Migration; 일정·장소·경로 캐시·알람 이력·지표), Preferences DataStore (사용자 설정·구독 상태·최근 검색) |
+| 백그라운드 | WorkManager 2.12 (교통 재확인), AlarmManager setAlarmClock (정확한 알람), Foreground Service (알람 재생), BroadcastReceiver (재부팅·시간대 변경 복구) |
+| 위젯 · 기기 기능 | Jetpack Glance 1.2, ML Kit 한국어 글자 인식(시간표), CalendarContract(기기 캘린더) |
+| 네트워크 | Retrofit 3, OkHttp 4, kotlinx.serialization |
+| 지도 · 위치 | 카카오맵 SDK 2.15, FusedLocationProviderClient (1회 조회만) |
+| 서버 | Node.js 20 + Express 5 + TypeScript (Render 배포) — API 키 보관, 응답 정리, 요청 제한·하루 상한·캐시 |
+| 외부 API | ODsay 대중교통, Kakao 로컬, 기상청 단기예보, 서울·경기 버스·TAGO·지하철 실시간 도착, 카카오모빌리티(택시 예상) |
+| 결제 | 토스페이먼츠 결제창(테스트 키), 서버가 금액을 확인해 승인한 주문만 PRO 적용 |
+| 테스트 | JUnit4, kotlinx-coroutines-test, Turbine, Fake Repository, Compose UI Test, Ktor MockEngine(공용 모듈), node:test(서버) — 자동 테스트 327개(앱 단위 187 · 계측 30 · 공용 38 · 서버 72) |
+| 빌드 · 배포 | AGP 8.13, Gradle 9.2, KSP, Version Catalog, GitHub Actions(Android·iOS·서버 3가지 작업), Firebase App Distribution(팀원 테스트 APK) |
 
 ## 6. 아키텍처
 
@@ -679,7 +689,7 @@ app/src/androidTest/java/com/example/routealarm
 ├── alarm/worker      WorkManager Worker 테스트
 └── presentation      Compose 화면 UI 테스트
 
-server                Backend Proxy (Node.js) — ODsay 경로·Kakao 장소 검색을 앱 계약 형식으로 변환
+server                Backend Proxy (Node.js) — 경로·장소·날씨·실시간 도착을 앱 계약 형식으로 정리, 토스페이먼츠 결제 승인, 단체 이용권 확인
 ├── src               app(라우팅·입력 검증), guard(요청 제한·하루 상한·캐시), odsay(경로·노선 그래픽), kakao, taxi(택시 예상), realtime(실시간 도착), payments·grouppass, contract(응답 형식)
 └── test              변환 규칙·입력 검증 테스트 (실제 ODsay 응답 일부를 fixture 로 사용)
 ```
@@ -898,6 +908,19 @@ GitHub Actions([`.github/workflows/ci.yml`](.github/workflows/ci.yml))가 `main`
 - [x] iOS 앱(SwiftUI): 안드로이드의 모든 화면·기능을 같은 모양으로(홈·만들기·상세·지도·알람·통계·시간표·캘린더·PRO·위젯·테마)
 - [ ] iOS 실제 기기 배포(TestFlight)와 iOS 카카오맵 SDK 적용
 - [ ] Wear OS 전용 앱(타일·컴플리케이션). 지금은 휴대폰 기상 알람 알림이 워치로 전달되어 워치에서 끄기·다시 울림만 가능
+
+### 유료 구독 수요 예측과 개선 계획
+
+기술서 Ⅴ장에서 통학·출근 사용자 120명을 가정해 설문 7문항의 예상 응답을 추정했다(실측이 아닌 예상치이며, 출시 후 같은 문항으로 실제 설문을 진행해 비교한다). 무료라면 쓰겠다 82%, PRO 유료 의향 28%, 유료를 원하는 이유 1위는 실시간 자동 조정(74%), 학교·회사가 단체 이용권을 주면 쓰겠다 81%로 예상해 기관 제휴를 가장 현실적인 수익 경로로 보았다.
+
+| 시기 | 분야 | 개선 내용 |
+|---|---|---|
+| 단기 (~2027.01) | 가격·체험 | 학생 요금제(월 1,500원) 검토, 7일 무료 체험 재도입, 무료 플랜에서도 자동 조정을 월 3회 체험 |
+| 단기 (~2027.01) | 출시 준비 | 토스페이먼츠 실 키·정기 결제 또는 Google Play Billing, 개인정보 처리방침, 구독 해지 흐름 |
+| 중기 (~2027.03) | 단체 이용권 확대 | 학교·기업 제휴, 기관용 코드 발급·인원 관리 화면 (개강 전 한성대 시범 도입 목표) |
+| 중기 (~2027.03) | 정확도 | 서버 실시간 모니터링 + 푸시(FCM / APNs)로 재확인 사이의 급격한 지연에 대응 |
+| 장기 (2027 상반기) | 플랫폼 확장 | iOS TestFlight·App Store 배포와 iOS 카카오맵, Wear OS·Apple Watch 에서 알람 끄기·경로 확인 |
+| 장기 (2027 상반기) | 개인화 | 알람음·진동 패턴 확대, 배터리 사용량 최적화, 요일별 이동시간 학습 고도화 |
 
 ---
 
